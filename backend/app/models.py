@@ -126,6 +126,17 @@ class Assessment(Base):
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class AssessmentQuestionResult(Base):
+    __tablename__ = "assessment_question_results"
+
+    assessment_id: Mapped[int] = mapped_column(
+        ForeignKey("assessments.id", ondelete="CASCADE"), primary_key=True
+    )
+    question_id: Mapped[str] = mapped_column(String(70), primary_key=True)
+    question_level: Mapped[int]
+    is_correct: Mapped[bool]
+
+
 class Roadmap(Base):
     __tablename__ = "roadmaps"
 

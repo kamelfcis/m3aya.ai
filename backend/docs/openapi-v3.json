@@ -3214,6 +3214,126 @@
         ],
         "description": "بعد الموافقة، ابعت نفس delay_reason وhours_per_week وdeadline اللي بعتّها في Preview. ضيف preview_id اللي رجع لك. لو التاريخ في المثال عدى، اختار تاريخ جديد واعمل Preview تاني."
       }
+    },
+    "/api/v1/readiness": {
+      "get": {
+        "tags": [
+          "Readiness"
+        ],
+        "summary": "Check readiness for the selected career",
+        "description": "Requires the student's access token. Omit trackId to use the onboarding career. The live endpoint checks persisted track and assessment evidence. A readiness score requires the CV analysis integration and readiness engine.",
+        "operationId": "readiness_api_v1_readiness_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trackId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trackid"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unavailable": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "READINESS_UNAVAILABLE",
+                        "message": "Readiness calculation is temporarily unavailable."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "choose_track": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "READINESS_PREREQUISITES_MISSING",
+                        "message": "Choose or explore a career track first.",
+                        "details": {
+                          "next_step": "choose_or_explore_track",
+                          "missing_prerequisites": [
+                            "choose_or_explore_track"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "complete_assessment": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "READINESS_PREREQUISITES_MISSING",
+                        "message": "Complete an assessment for this track.",
+                        "details": {
+                          "next_step": "start_assessment",
+                          "missing_prerequisites": [
+                            "start_assessment"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
     }
   },
   "components": {

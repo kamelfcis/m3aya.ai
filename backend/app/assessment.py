@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -8,7 +8,7 @@ from app.auth import CurrentStudent, lock_student
 from app.database import DB
 from app.errors import APIError, errors
 from app.journey import require_profile
-from app.models import Assessment, CareerRequiredSkill, Question, StudentSkill, utcnow
+from app.models import Assessment, AssessmentQuestionResult, CareerRequiredSkill, Question, StudentSkill, utcnow
 
 router = APIRouter(prefix="/assessments", tags=["Assessment"], responses=errors(401, 422))
 FOUNDATIONS = {"programming": 1, "git": 1, "problem-solving": 1}
@@ -100,7 +100,7 @@ def read_assessment(assessment_id: int, db: DB, student: CurrentStudent) -> Asse
 
 @router.post("/{assessment_id}/submit", responses=errors(404, 409))
 def submit_assessment(
-    assessment_id: int, data: Submission, db: DB, student: CurrentStudent,
+    assessment_id: int, data: Submission, request: Request, db: DB, student: CurrentStudent,
 ) -> AssessmentResult:
     lock_student(db, student)
     attempt = find_attempt(db, student.id, assessment_id)
@@ -111,14 +111,23 @@ def submit_assessment(
         raise APIError(422, "invalid_answers", "Submit one answer for every question in the assessment.")
 
     skill_levels = {}
-    for question in assessment_questions(db, attempt):
+    questions = assessment_questions(db, attempt)
+    if len(questions) != len(attempt.question_ids):
+        raise APIError(409, "assessment_questions_changed", "Some questions are no longer available. Start a new assessment.")
+    for question in questions:
         option = answers[question.id]
         if option >= len(question.options):
             raise APIError(422, "invalid_option", "An answer uses an invalid option index.",
                            {"question_id": question.id})
         current = skill_levels.setdefault(question.skill_id, 0)
-        if option == question.correct_index:
+        is_correct = option == question.correct_index
+        if is_correct:
             skill_levels[question.skill_id] = max(current, question.level)
+        if request.app.state.settings.release >= 3:
+            db.add(AssessmentQuestionResult(
+                assessment_id=attempt.id, question_id=question.id,
+                question_level=question.level, is_correct=is_correct,
+            ))
 
     for skill_id, level in skill_levels.items():
         saved = db.get(StudentSkill, (student.id, skill_id))

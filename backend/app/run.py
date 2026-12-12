@@ -20,7 +20,7 @@ def main():
         current = MigrationContext.configure(db.connection()).get_current_revision()
     if current is None or current in allowed:
         command.upgrade(config, target)
-    elif current not in REVISIONS.values():
+    elif current not in {revision.revision for revision in scripts.walk_revisions()}:
         raise RuntimeError(f"Unrecognized database revision: {current}")
     # An older API release can read its tables on a newer schema without downgrading data.
     uvicorn.run(
