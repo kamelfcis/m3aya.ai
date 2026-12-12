@@ -1,14 +1,14 @@
 # GitHub والفريق
 
-الفولدر الحالي نسخة ملفات. الخطة دي تتطبّق في الريبو المشترك بعد تحديد رابطه والفرع الأساسي (المقترح `main`).
+النسخ الثلاثة موجودة كـ Draft PRs متسلسلة في [ريبو Ma3aya](https://github.com/kamelfcis/m3aya.ai). البداية من الفرع `main`.
 
-| Branch | عنوان الـ PR | المطلوب في المراجعة |
+| Branch | Draft PR | المطلوب في المراجعة |
 | --- | --- | --- |
-| `backend/v1-foundation` | `Backend v1: Docker, migrations and JWT` | Docker والـ health، migration 0001، Register/Login/Refresh/Logout، عقد Version 1 |
-| `backend/v2-student-journey` | `Backend v2: onboarding, assessment and skill gap` | migration 0002، حسابات Version 1 بعد الترقية، رحلة الطالب والكتالوج وعقد Version 2 |
-| `backend/v3-roadmap` | `Backend v3: roadmap and progress` | migration 0003، الـ graph، unit tests، حفظ التقدم، ومعاينة وتأكيد الخطة وعقد Version 3 |
+| `backend/v1-foundation` | [Backend v1](https://github.com/kamelfcis/m3aya.ai/pull/1) | Docker والـ health، migration 0001، Register/Login/Refresh/Logout، عقد Version 1 |
+| `backend/v2-student-journey` | [Backend v2](https://github.com/kamelfcis/m3aya.ai/pull/2) | migration 0002، حسابات Version 1 بعد الترقية، رحلة الطالب والكتالوج وعقد Version 2 |
+| `backend/v3-roadmap` | [Backend v3](https://github.com/kamelfcis/m3aya.ai/pull/3) | migration 0003، الـ graph، unit tests، حفظ التقدم، ومعاينة وتأكيد الخطة وعقد Version 3 |
 
-استخدم PR لكل مرحلة، وافتح اللي بعدها من المرحلة السابقة لو لسه ما ادمجتش. بعد الدمج حدّث قاعدة الـ PR التالي إلى `main`. لو هتستورد النسخة الحالية كاملة في PR واحد، استخدم `backend/initial-import` واطلب مراجعة المراحل الثلاث حسب الجدول واختبر كل وضع تشغيل. كل إصدار يتحدد بـ `BACKEND_RELEASE` في Docker.
+راجعوا الـ PRs بالترتيب 1 ثم 2 ثم 3. بعد دمج كل مرحلة بـ merge commit، خلّوا الـ PR التالي يستهدف `main`. لو الفريق بيستخدم squash merge، اعملوا rebase للمرحلة التالية على `main` قبل التغيير. كل إصدار يتحدد بـ `BACKEND_RELEASE` في Docker.
 
 ## نقاط المراجعة مع الزملاء
 
