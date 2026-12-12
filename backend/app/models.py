@@ -124,3 +124,43 @@ class Assessment(Base):
     question_ids: Mapped[list[str]] = mapped_column(JSON)
     skill_levels: Mapped[dict[str, int] | None] = mapped_column(JSON)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Roadmap(Base):
+    __tablename__ = "roadmaps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
+    career_id: Mapped[str | None] = mapped_column(ForeignKey("careers.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    __table_args__ = (UniqueConstraint("student_id", name="uq_roadmaps_student_id"),)
+
+
+class RoadmapItem(Base):
+    __tablename__ = "roadmap_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    roadmap_id: Mapped[int] = mapped_column(ForeignKey("roadmaps.id", ondelete="CASCADE"), index=True)
+    skill_id: Mapped[str] = mapped_column(ForeignKey("skills.id"))
+    position: Mapped[int]
+    status: Mapped[str] = mapped_column(String(20))
+    required_level: Mapped[int]
+    priority: Mapped[float]
+    target_date: Mapped[date]
+    delay_reason: Mapped[str | None] = mapped_column(String(30))
+    __table_args__ = (
+        UniqueConstraint("roadmap_id", "skill_id", name="uq_roadmap_items_skill"),
+        CheckConstraint(
+            "status IN ('not_started', 'in_progress', 'completed', 'delayed')",
+            name="ck_roadmap_items_status",
+        ),
+    )
+
+
+class RoadmapSnapshot(Base):
+    __tablename__ = "roadmap_snapshots"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    roadmap_id: Mapped[int] = mapped_column(ForeignKey("roadmaps.id", ondelete="CASCADE"), index=True)
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    items: Mapped[list[dict]] = mapped_column(JSON)
