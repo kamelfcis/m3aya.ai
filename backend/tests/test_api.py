@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import date, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,9 +8,10 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import make_url
 
+from app import roadmap
 from app.main import create_app
 from app.settings import REVISIONS, Settings
 
@@ -74,6 +76,25 @@ def onboard(client, headers, career_id="backend"):
     })
 
 
+def test_release_upgrade_keeps_users_and_hides_unreleased_endpoints(database_url):
+    with start_client(database_url, 1) as client:
+        headers, _tokens = sign_in(client)
+        paths = client.get("/openapi.json").json()["paths"]
+        assert BASE + "/onboarding" not in paths
+        assert client.get("/health").json()["release"] == 1
+        assert client.get("/docs").status_code == 200
+    with start_client(database_url, 2) as client:
+        assert request(client, "GET", "/auth/me", headers=headers)["email"] == LOGIN["email"]
+        assert request(client, "GET", "/onboarding", 409, headers=headers)["error"]["code"] == "onboarding_required"
+        onboard(client, headers)
+        assert BASE + "/roadmaps" not in client.get("/openapi.json").json()["paths"]
+    with start_client(database_url, 3) as client:
+        assert request(client, "GET", "/onboarding", headers=headers)["career_id"] == "backend"
+        assert client.get("/health").json()["release"] == 3
+        engine = create_engine(database_url)
+        assert "roadmap_snapshots" in inspect(engine).get_table_names()
+        engine.dispose()
+
 
 def test_auth_rotation_logout_and_duplicate_email(database_url):
     with start_client(database_url, 1) as client:
@@ -118,3 +139,48 @@ def test_assessment_feeds_gap_and_keeps_answers_private(database_url):
         assert sql["status"] == "met" and sql["priority"] == 0
         deployment = next(item for item in gap["items"] if item["skill_id"] == "deployment")
         assert deployment["priority"] == 0  # Level-1 diagnostic validates the baseline requirement.
+
+
+def test_roadmap_works_without_a_cv_and_replanning_requires_confirmation(database_url, monkeypatch):
+    day = date(2026, 12, 12)
+    monkeypatch.setattr(roadmap, "today", lambda: day)
+    with start_client(database_url, 3) as client:
+        headers, _ = sign_in(client)
+        onboard(client, headers)
+        plan = request(client, "POST", "/roadmaps", headers=headers)
+        assert request(client, "POST", "/roadmaps", headers=headers) == plan
+        steps = {step["skill_id"]: step for step in plan["steps"]}
+        assert steps["python"]["position"] < steps["fastapi"]["position"]
+        assert "python" in steps["fastapi"]["blocked_by"]
+        current = "/roadmaps/current"
+        request(client, "PATCH", f"{current}/steps/{steps['fastapi']['id']}", 409,
+                headers=headers, json={"status": "completed"})
+        first = plan["focus_step"]
+        result = request(client, "PATCH", f"{current}/steps/{first['id']}",
+                         headers=headers, json={"status": "completed"})
+        assert result["completed_steps"] == 1
+        skills = request(client, "GET", "/skill-gap", headers=headers)["items"]
+        assert next(skill for skill in skills if skill["skill_id"] == first["skill_id"])["current_level"] > 0
+        day += timedelta(days=50)
+        delayed = request(client, "GET", current, headers=headers)
+        assert delayed["replan_available"]
+        replan = {"delay_reason": "time", "hours_per_week": 10, "deadline": (day + timedelta(days=15)).isoformat()}
+        proposal = request(client, "POST", current + "/replan/preview", headers=headers, json=replan)
+        assert request(client, "GET", current, headers=headers) == delayed
+        request(client, "POST", current + "/replan/apply", 409,
+                headers=headers, json={**replan, "preview_id": "x" * 64})
+        applied = request(client, "POST", current + "/replan/apply", headers=headers,
+                          json={**replan, "preview_id": proposal["preview_id"]})
+        assert applied["completed_steps"] == 1
+        assert not applied["replan_available"]
+        assert request(client, "GET", "/onboarding", headers=headers)["hours_per_week"] == 10
+
+
+def test_undecided_student_gets_foundation_steps(database_url):
+    with start_client(database_url, 3) as client:
+        headers, _ = sign_in(client)
+        assert onboard(client, headers, career_id=None)["next_action"] == "specialization_discovery"
+        assert request(client, "GET", "/skill-gap", headers=headers)["mode"] == "exploration"
+        plan = request(client, "POST", "/roadmaps", headers=headers)
+        assert plan["career_id"] is None
+        assert plan["focus_step"]["skill_id"] in {"programming", "problem-solving"}

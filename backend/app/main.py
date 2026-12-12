@@ -41,4 +41,8 @@ def create_app(settings: Settings | None = None):
 
         for router in (journey.router, assessment.router, gap.router):
             app.include_router(router, prefix="/api/v1")
+    if settings.release >= 3:
+        from app.roadmap import router
+
+        app.include_router(router, prefix="/api/v1")
     return app
