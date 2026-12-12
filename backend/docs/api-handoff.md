@@ -83,6 +83,12 @@
 - عند `replan_available: true` اسأل عن السبب والوقت. مثال المعاينة `{"delay_reason":"time","hours_per_week":7,"deadline":"2027-02-01"}`، بدّل التاريخ بحيث يكون بعد النهارده. لو فيه خطوات هتخلص بعد الموعد اعرض `steps_after_deadline`. بعد موافقة الطالب، ابعت نفس البيانات مع `preview_id` إلى `apply`. لو رجع خطأ `stale_preview` اعرض معاينة جديدة.
 - `POST /roadmaps` يرجع الخطة الموجودة لنفس المسار. لو الطالب غيّر مساره، نفس الطلب يكوّن خطة للمسار الجديد باستخدام المهارات المحفوظة.
 
+## Version 3 · Readiness
+
+`GET /api/v1/readiness` بياخد access token و`trackId` اختياري في الـ query. حالياً بيقرأ مسار الطالب وآخر تقييم فعلي لنفس المسار. لو محتاج يختار مسار أو يبدأ تقييم، بيرجع `409` مع `error.details.next_step` و`missing_prerequisites`. لو اختار مسار مختلف في `trackId`، حدّث الـ Onboarding لنفس المسار قبل بدء التقييم.
+
+بعد توافر أدلة التقييم، الحالة الحية `503 READINESS_UNAVAILABLE` لحد استلام وربط محرك الحساب ومصدر نتائج الـ CV. [حزمة Readiness](readiness/README.md) فيها Postman وOpenAPI للمراجعة وأمثلة الدرجات التجريبية.
+
 ## التعامل مع الأخطاء
 
 ```json

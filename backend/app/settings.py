@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import URL
 
-REVISIONS = {1: "0001_auth", 2: "0002_student_journey", 3: "0003_roadmap"}
+REVISIONS = {1: "0001_auth", 2: "0002_student_journey", 3: "0004_readiness_evidence"}
 
 
 @dataclass(frozen=True)

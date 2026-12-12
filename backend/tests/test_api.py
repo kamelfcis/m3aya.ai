@@ -13,6 +13,7 @@ from sqlalchemy.engine import make_url
 
 from app import roadmap
 from app.main import create_app
+from app.models import AssessmentQuestionResult, Question
 from app.settings import REVISIONS, Settings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,3 +185,52 @@ def test_undecided_student_gets_foundation_steps(database_url):
         plan = request(client, "POST", "/roadmaps", headers=headers)
         assert plan["career_id"] is None
         assert plan["focus_step"]["skill_id"] in {"programming", "problem-solving"}
+
+
+def test_readiness_uses_the_signed_in_students_track_and_question_evidence(database_url):
+    with start_client(database_url, 3) as client:
+        request(client, "GET", "/readiness", 401)
+        headers, _ = sign_in(client)
+        guidance = request(client, "GET", "/readiness", 409, headers=headers)
+        assert guidance["error"]["details"] == {
+            "next_step": "choose_or_explore_track",
+            "missing_prerequisites": ["choose_or_explore_track"],
+        }
+        onboard(client, headers)
+        guidance = request(client, "GET", "/readiness", 409, headers=headers)
+        assert guidance["error"]["details"]["next_step"] == "start_assessment"
+
+        attempt = request(client, "POST", "/assessments", 201, headers=headers)
+        path = f"/assessments/{attempt['id']}"
+        answers = {"answers": [{"question_id": q["id"], "option_index": 0} for q in attempt["questions"]]}
+        result = request(client, "POST", path + "/submit", headers=headers, json=answers)
+        assert "question_results" not in result
+        with client.app.state.session_factory() as db:
+            for question in attempt["questions"]:
+                stored = db.get(AssessmentQuestionResult, (attempt["id"], question["id"]))
+                catalog = db.get(Question, question["id"])
+                assert stored.question_level == catalog.level
+                assert stored.is_correct == (catalog.correct_index == 0)
+
+        unavailable = request(client, "GET", "/readiness", 503, headers=headers)
+        assert unavailable["error"]["code"] == "READINESS_UNAVAILABLE"
+        other_track = request(client, "GET", "/readiness?trackId=frontend", 409, headers=headers)
+        assert other_track["error"]["details"]["next_step"] == "start_assessment"
+        other_student, _ = sign_in(client, "another@example.com")
+        guidance = request(client, "GET", "/readiness?trackId=backend", 409, headers=other_student)
+        assert guidance["error"]["details"]["next_step"] == "start_assessment"
+
+
+def test_readiness_requires_new_evidence_for_a_legacy_assessment(database_url):
+    with start_client(database_url, 2) as client:
+        headers, _ = sign_in(client)
+        onboard(client, headers)
+        attempt = request(client, "POST", "/assessments", 201, headers=headers)
+        path = f"/assessments/{attempt['id']}"
+        answers = {"answers": [{"question_id": q["id"], "option_index": 0} for q in attempt["questions"]]}
+        request(client, "POST", path + "/submit", headers=headers, json=answers)
+    with start_client(database_url, 3) as client:
+        request(client, "GET", path + "/result", headers=headers)
+        guidance = request(client, "GET", "/readiness", 409, headers=headers)
+        assert guidance["error"]["details"]["next_step"] == "start_assessment"
+        assert "new assessment" in guidance["error"]["message"]

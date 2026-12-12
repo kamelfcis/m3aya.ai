@@ -6,7 +6,7 @@ FastAPI + PostgreSQL + SQLAlchemy + Alembic. كود واحد بثلاث نسخ �
 | --- | --- | --- |
 | 1 | Register، Login، JWT refresh، Logout، وبيانات الحساب | `0001_auth` |
 | 2 | كل اللي سبق، مع Careers، Onboarding، Assessment، وSkill Gap | `0002_student_journey` |
-| 3 | كل اللي سبق، مع Roadmap، Progress، ومعاينة وتأكيد إعادة الخطة | `0003_roadmap` |
+| 3 | كل اللي سبق، مع Roadmap، Progress، ومعاينة وتأكيد إعادة الخطة. Readiness تفحص المسار والتقييم | `0004_readiness_evidence` |
 
 الـ base path ثابت في النسخ الثلاث `/api/v1`. رقم النسخة في الجدول هو إصدار التسليم.
 
