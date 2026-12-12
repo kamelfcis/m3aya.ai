@@ -36,4 +36,9 @@ def create_app(settings: Settings | None = None):
         return {"status": "ok", "database": "ok", "release": settings.release}
 
     app.include_router(auth.router, prefix="/api/v1")
+    if settings.release >= 2:
+        from app import assessment, gap, journey
+
+        for router in (journey.router, assessment.router, gap.router):
+            app.include_router(router, prefix="/api/v1")
     return app

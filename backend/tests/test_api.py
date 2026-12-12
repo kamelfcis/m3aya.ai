@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 from uuid import uuid4
@@ -65,6 +66,14 @@ def sign_in(client, email=LOGIN["email"]):
     return headers, tokens
 
 
+def onboard(client, headers, career_id="backend"):
+    return request(client, "PUT", "/onboarding", headers=headers, json={
+        "career_id": career_id, "academic_year": "first", "background": "beginner",
+        "goal": "Build a web API", "market": "both", "mentor_tone": "friendly",
+        "has_cv": False, "hours_per_week": 5,
+    })
+
+
 
 def test_auth_rotation_logout_and_duplicate_email(database_url):
     with start_client(database_url, 1) as client:
@@ -79,3 +88,33 @@ def test_auth_rotation_logout_and_duplicate_email(database_url):
         request(client, "GET", "/auth/me", 401,
                 headers={"Authorization": f"Bearer {new_tokens['access_token']}"})
         request(client, "POST", "/auth/refresh", 401, json={"refresh_token": new_tokens["refresh_token"]})
+
+
+def test_assessment_feeds_gap_and_keeps_answers_private(database_url):
+    with start_client(database_url, 2) as client:
+        headers, _ = sign_in(client)
+        assert len(request(client, "GET", "/careers", headers=headers)["items"]) == 12
+        assert request(client, "GET", "/skills/resolve?name=React.js", headers=headers)["id"] == "react"
+        onboard(client, headers)
+        attempt = request(client, "POST", "/assessments", 201, headers=headers)
+        path = f"/assessments/{attempt['id']}"
+        assert all("correct_index" not in q for q in attempt["questions"])
+        request(client, "GET", path + "/result", 409, headers=headers)
+        other, _ = sign_in(client, "other@example.com")
+        request(client, "GET", path, 404, headers=other)
+        request(client, "POST", path + "/submit", 422, headers=headers, json={
+            "answers": [{"question_id": attempt["questions"][0]["id"], "option_index": 0}],
+        })
+        bank = json.loads((ROOT / "migrations/data/0002_catalog.json").read_text(encoding="utf-8"))
+        correct = {row["id"]: row["correct_index"] for row in bank["question_bank"]}
+        answers = {"answers": [{"question_id": q["id"], "option_index": correct[q["id"]]}
+                               for q in attempt["questions"]]}
+        result = request(client, "POST", path + "/submit", headers=headers, json=answers)
+        assert result["skill_levels"]["sql"] == 2
+        assert request(client, "GET", path + "/result", headers=headers) == result
+        request(client, "POST", path + "/submit", 409, headers=headers, json=answers)
+        gap = request(client, "GET", "/skill-gap", headers=headers)
+        sql = next(item for item in gap["items"] if item["skill_id"] == "sql")
+        assert sql["status"] == "met" and sql["priority"] == 0
+        deployment = next(item for item in gap["items"] if item["skill_id"] == "deployment")
+        assert deployment["priority"] == 0  # Level-1 diagnostic validates the baseline requirement.
