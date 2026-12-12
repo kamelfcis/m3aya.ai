@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import URL
 
-REVISIONS = {1: "0001_auth"}
+REVISIONS = {1: "0001_auth", 2: "0002_student_journey"}
 
 
 @dataclass(frozen=True)
@@ -15,9 +15,9 @@ class Settings:
 
     @classmethod
     def from_env(cls):
-        release = int(os.getenv("BACKEND_RELEASE", "1"))
+        release = int(os.getenv("BACKEND_RELEASE", "2"))
         if release not in REVISIONS:
-            raise ValueError("BACKEND_RELEASE must be 1")
+            raise ValueError("BACKEND_RELEASE must be 1 or 2")
         database_url = os.getenv("DATABASE_URL") or URL.create(
             "postgresql+psycopg",
             username=os.getenv("POSTGRES_USER", "ma3aya"),
