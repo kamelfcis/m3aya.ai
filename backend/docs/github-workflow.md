@@ -2,6 +2,12 @@
 
 النسخ الثلاثة موجودة كـ Draft PRs متسلسلة في [ريبو Ma3aya](https://github.com/kamelfcis/m3aya.ai). البداية من الفرع `main`.
 
+## بالبلدي
+
+الـ branch نسخة شغل منفصلة جوّه نفس الريبو. كل نسخة بدأت من اللي قبلها، فـ PR 2 بيعرض الزيادة بعد Version 1، وPR 3 بيعرض الزيادة بعد Version 2.
+
+**PR** اختصار Pull Request. هو طلب على GitHub لمراجعة الفرق وضمّه لفرع تاني بعد المراجعة. **Draft PR** معناه إن الطلب مفتوح وتتفرجوا على الكود وتعلّقوا عليه، وبيحتاج يتحوّل إلى **Ready for review** قبل الدمج. فرع `main` حالياً فيه ملف تعريف الريبو، وكود النسخ موجود على الفروع الموضحة تحت. GitHub بيحتفظ بالكود وتاريخ المراجعة، وتشغيل الـ API بيحصل على الجهاز من خطوات التشغيل.
+
 | Branch | Draft PR | المطلوب في المراجعة |
 | --- | --- | --- |
 | `backend/v1-foundation` | [Backend v1](https://github.com/kamelfcis/m3aya.ai/pull/1) | Docker والـ health، migration 0001، Register/Login/Refresh/Logout، عقد Version 1 |

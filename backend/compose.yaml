@@ -16,6 +16,7 @@ services:
   api:
     build: .
     environment:
+      API_HOST: 0.0.0.0
       POSTGRES_HOST: db
       POSTGRES_DB: ma3aya
       POSTGRES_USER: ma3aya

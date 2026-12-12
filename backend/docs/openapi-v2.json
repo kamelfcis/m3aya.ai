@@ -11,7 +11,7 @@
         "tags": [
           "System"
         ],
-        "summary": "Health",
+        "summary": "حالة السيرفر وقاعدة البيانات",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -31,6 +31,15 @@
                   },
                   "type": "object",
                   "title": "Response Health Health Get"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "status": "ok",
+                      "database": "ok",
+                      "release": 2
+                    }
+                  }
                 }
               }
             }
@@ -45,7 +54,8 @@
               }
             }
           }
-        }
+        },
+        "description": "مفيش body أو token. الرد فيه رقم نسخة التسليم وحالة الاتصال بقاعدة البيانات."
       }
     },
     "/api/v1/auth/register": {
@@ -53,13 +63,22 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Register",
+        "summary": "إنشاء حساب طالب",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RegisterInput"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "name": "Test Student",
+                    "email": "student@example.com",
+                    "password": "DemoPass123!"
+                  }
+                }
               }
             }
           },
@@ -72,6 +91,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "name": "Test Student",
+                      "email": "student@example.com"
+                    }
+                  }
                 }
               }
             }
@@ -92,11 +120,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Email already registered": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "email_taken",
+                        "message": "An account already uses this email.",
+                        "details": null
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "description": "ابعت name وemail وباسورد من 8 إلى 128 حرف. خُد بيانات الحساب، وبعدها اعمل Login."
       }
     },
     "/api/v1/auth/login": {
@@ -104,13 +145,21 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Login",
+        "summary": "تسجيل دخول",
         "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginInput"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "email": "student@example.com",
+                    "password": "DemoPass123!"
+                  }
+                }
               }
             }
           },
@@ -123,6 +172,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenPair"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "token_type": "bearer",
+                      "access_token": "<access_token>",
+                      "refresh_token": "<refresh_token>",
+                      "expires_in": 1800
+                    }
+                  }
                 }
               }
             }
@@ -143,11 +202,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Wrong credentials": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "unauthorized",
+                        "message": "Invalid email or password.",
+                        "details": null
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "description": "ابعت email وpassword. خُد access_token واضغط Authorize في Swagger والصق قيمته. احتفظ بقيمة refresh_token لطلب التجديد."
       }
     },
     "/api/v1/auth/refresh": {
@@ -155,13 +227,20 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Refresh",
+        "summary": "تجديد الـ JWT",
         "operationId": "refresh_api_v1_auth_refresh_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RefreshInput"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "refresh_token": "<refresh_token>"
+                  }
+                }
               }
             }
           },
@@ -174,6 +253,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenPair"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "token_type": "bearer",
+                      "access_token": "<access_token>",
+                      "refresh_token": "<refresh_token>",
+                      "expires_in": 1800
+                    }
+                  }
                 }
               }
             }
@@ -198,7 +287,8 @@
               }
             }
           }
-        }
+        },
+        "description": "ابعت refresh_token من Login أو آخر Refresh. استبدل التوكنين اللي معاك بالتوكنين الجديدين."
       }
     },
     "/api/v1/auth/logout": {
@@ -206,11 +296,11 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Logout",
+        "summary": "إلغاء جلسة تسجيل الدخول",
         "operationId": "logout_api_v1_auth_logout_post",
         "responses": {
           "204": {
-            "description": "Successful Response"
+            "description": "تم إنهاء الجلسة. الاستجابة من غير JSON."
           },
           "422": {
             "description": "Unprocessable Content",
@@ -237,7 +327,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "استخدم access token الحالي. مفيش body. نجاح العملية بيرجع 204 من غير JSON."
       }
     },
     "/api/v1/auth/me": {
@@ -245,7 +336,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Me",
+        "summary": "بيانات حسابي",
         "operationId": "me_api_v1_auth_me_get",
         "responses": {
           "200": {
@@ -254,6 +345,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "name": "Test Student",
+                      "email": "student@example.com"
+                    }
+                  }
                 }
               }
             }
@@ -283,7 +383,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "حط access token في Authorization. مفيش body. بيرجع id وname وemail لنفس الحساب."
       }
     },
     "/api/v1/careers": {
@@ -291,7 +392,7 @@
         "tags": [
           "Catalog"
         ],
-        "summary": "List Careers",
+        "summary": "المسارات المتاحة",
         "operationId": "list_careers_api_v1_careers_get",
         "responses": {
           "200": {
@@ -300,6 +401,63 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CareersOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "items": [
+                        {
+                          "id": "backend",
+                          "name": "Backend Development"
+                        },
+                        {
+                          "id": "cybersecurity",
+                          "name": "Cybersecurity"
+                        },
+                        {
+                          "id": "data-science",
+                          "name": "Data Science / Analytics"
+                        },
+                        {
+                          "id": "devops",
+                          "name": "DevOps / Cloud"
+                        },
+                        {
+                          "id": "embedded-iot",
+                          "name": "Embedded / IoT"
+                        },
+                        {
+                          "id": "frontend",
+                          "name": "Frontend Development"
+                        },
+                        {
+                          "id": "full-stack",
+                          "name": "Full-Stack Development"
+                        },
+                        {
+                          "id": "game-development",
+                          "name": "Game Development"
+                        },
+                        {
+                          "id": "ml-ai",
+                          "name": "Machine Learning / AI"
+                        },
+                        {
+                          "id": "mobile",
+                          "name": "Mobile Development"
+                        },
+                        {
+                          "id": "qa-testing",
+                          "name": "QA / Testing"
+                        },
+                        {
+                          "id": "ui-ux",
+                          "name": "UI / UX Engineering"
+                        }
+                      ],
+                      "exploration_available": true
+                    }
+                  }
                 }
               }
             }
@@ -329,7 +487,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "مفيش body. خُد id للمسار المطلوب وحطّه في career_id في الـ Onboarding."
       }
     },
     "/api/v1/skills": {
@@ -337,7 +496,7 @@
         "tags": [
           "Catalog"
         ],
-        "summary": "List Skills",
+        "summary": "قائمة المهارات",
         "operationId": "list_skills_api_v1_skills_get",
         "responses": {
           "200": {
@@ -350,6 +509,120 @@
                   },
                   "type": "array",
                   "title": "Response List Skills Api V1 Skills Get"
+                },
+                "examples": {
+                  "Success": {
+                    "value": [
+                      {
+                        "id": "api-testing",
+                        "name": "API Testing"
+                      },
+                      {
+                        "id": "ci-cd",
+                        "name": "CI/CD"
+                      },
+                      {
+                        "id": "containers",
+                        "name": "Containers and Docker"
+                      },
+                      {
+                        "id": "data-analysis",
+                        "name": "Data Analysis"
+                      },
+                      {
+                        "id": "deployment",
+                        "name": "Deployment"
+                      },
+                      {
+                        "id": "electronics",
+                        "name": "Digital Electronics"
+                      },
+                      {
+                        "id": "embedded-c",
+                        "name": "Embedded C"
+                      },
+                      {
+                        "id": "fastapi",
+                        "name": "FastAPI"
+                      },
+                      {
+                        "id": "game-loop",
+                        "name": "Game Loop Design"
+                      },
+                      {
+                        "id": "git",
+                        "name": "Git"
+                      },
+                      {
+                        "id": "html-css",
+                        "name": "HTML and CSS"
+                      },
+                      {
+                        "id": "http",
+                        "name": "HTTP and REST"
+                      },
+                      {
+                        "id": "javascript",
+                        "name": "JavaScript"
+                      },
+                      {
+                        "id": "linux",
+                        "name": "Linux Fundamentals"
+                      },
+                      {
+                        "id": "machine-learning",
+                        "name": "Machine Learning"
+                      },
+                      {
+                        "id": "mobile-ui",
+                        "name": "Mobile UI Development"
+                      },
+                      {
+                        "id": "networking",
+                        "name": "Networking"
+                      },
+                      {
+                        "id": "oop",
+                        "name": "Object-Oriented Programming"
+                      },
+                      {
+                        "id": "problem-solving",
+                        "name": "Problem Solving"
+                      },
+                      {
+                        "id": "programming",
+                        "name": "Programming Basics"
+                      },
+                      {
+                        "id": "python",
+                        "name": "Python"
+                      },
+                      {
+                        "id": "react",
+                        "name": "React"
+                      },
+                      {
+                        "id": "sql",
+                        "name": "SQL"
+                      },
+                      {
+                        "id": "secure-design",
+                        "name": "Secure Design"
+                      },
+                      {
+                        "id": "testing",
+                        "name": "Software Testing"
+                      },
+                      {
+                        "id": "statistics",
+                        "name": "Statistics"
+                      },
+                      {
+                        "id": "ux-design",
+                        "name": "UX Design"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -379,7 +652,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "مفيش body. كل مهارة ليها id ثابت تقدر تستخدمه في العرض والربط بالنتائج."
       }
     },
     "/api/v1/skills/resolve": {
@@ -387,7 +661,7 @@
         "tags": [
           "Catalog"
         ],
-        "summary": "Resolve Skill",
+        "summary": "تحويل اسم بديل إلى Skill ID",
         "operationId": "resolve_skill_api_v1_skills_resolve_get",
         "security": [
           {
@@ -402,7 +676,8 @@
             "schema": {
               "type": "string",
               "title": "Name"
-            }
+            },
+            "example": "React.js"
           }
         ],
         "responses": {
@@ -412,6 +687,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SkillOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": "react",
+                      "name": "React"
+                    }
+                  }
                 }
               }
             }
@@ -441,12 +724,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Unknown skill": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "skill_not_found",
+                        "message": "No canonical skill matches this name.",
+                        "details": null
+                      }
+                    }
+                  }
                 }
               }
             },
             "description": "Not Found"
           }
-        }
+        },
+        "description": "حط اسم المهارة أو اسمها البديل في query parameter اسمه name، زي React.js. مفيش body."
       }
     },
     "/api/v1/onboarding": {
@@ -454,7 +750,7 @@
         "tags": [
           "Onboarding"
         ],
-        "summary": "Read Onboarding",
+        "summary": "قراءة اختيارات الطالب",
         "operationId": "read_onboarding_api_v1_onboarding_get",
         "responses": {
           "200": {
@@ -463,6 +759,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OnboardingOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "career_id": "backend",
+                      "academic_year": "first",
+                      "background": "beginner",
+                      "goal": "Build my first API",
+                      "market": "local",
+                      "mentor_tone": "friendly",
+                      "has_cv": false,
+                      "hours_per_week": 5,
+                      "language": "ar",
+                      "next_action": "diagnostic_assessment"
+                    }
+                  }
                 }
               }
             }
@@ -502,19 +814,48 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "مفيش body. بيرجع آخر ملف محفوظ، مع next_action يحدد الخطوة التالية في الواجهة."
       },
       "put": {
         "tags": [
           "Onboarding"
         ],
-        "summary": "Update Onboarding",
+        "summary": "حفظ اختيارات الطالب",
         "operationId": "update_onboarding_api_v1_onboarding_put",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/OnboardingInput"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "career_id": "backend",
+                    "academic_year": "first",
+                    "background": "beginner",
+                    "goal": "Build my first API",
+                    "market": "local",
+                    "mentor_tone": "friendly",
+                    "has_cv": false,
+                    "hours_per_week": 5,
+                    "language": "ar"
+                  }
+                },
+                "Not sure yet": {
+                  "value": {
+                    "career_id": null,
+                    "academic_year": "first",
+                    "background": "beginner",
+                    "goal": "Build my first API",
+                    "market": "local",
+                    "mentor_tone": "friendly",
+                    "has_cv": false,
+                    "hours_per_week": 5,
+                    "language": "ar"
+                  }
+                }
               }
             }
           },
@@ -527,6 +868,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OnboardingOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "career_id": "backend",
+                      "academic_year": "first",
+                      "background": "beginner",
+                      "goal": "Build my first API",
+                      "market": "local",
+                      "mentor_tone": "friendly",
+                      "has_cv": false,
+                      "hours_per_week": 5,
+                      "language": "ar",
+                      "next_action": "diagnostic_assessment"
+                    }
+                  }
                 }
               }
             }
@@ -566,7 +923,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "ابعت الحقول المبينة في المثال. career_id ييجي من Careers، أو null لو الطالب عايز يستكشف. hours_per_week من 1 لحد 60، وhas_cv اختياري وبيتحدد بـ true أو false."
       }
     },
     "/api/v1/assessments": {
@@ -574,7 +932,7 @@
         "tags": [
           "Assessment"
         ],
-        "summary": "Start Assessment",
+        "summary": "بدء تقييم تشخيصي",
         "operationId": "start_assessment_api_v1_assessments_post",
         "responses": {
           "201": {
@@ -583,6 +941,167 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssessmentOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "career_id": "backend",
+                      "questions": [
+                        {
+                          "id": "deployment-1",
+                          "skill_id": "deployment",
+                          "prompt": "What checks if a newly deployed app can serve traffic?",
+                          "options": [
+                            "A CSS change",
+                            "A database reset",
+                            "A readiness check"
+                          ]
+                        },
+                        {
+                          "id": "fastapi-1",
+                          "skill_id": "fastapi",
+                          "prompt": "What validates request fields in a FastAPI endpoint?",
+                          "options": [
+                            "A CSS rule",
+                            "A Pydantic model",
+                            "A Docker volume"
+                          ]
+                        },
+                        {
+                          "id": "fastapi-2",
+                          "skill_id": "fastapi",
+                          "prompt": "How can a request-scoped database session be provided?",
+                          "options": [
+                            "A module-global Session",
+                            "A dependency with yield",
+                            "A static template"
+                          ]
+                        },
+                        {
+                          "id": "git-1",
+                          "skill_id": "git",
+                          "prompt": "What does a Git commit capture?",
+                          "options": [
+                            "A running server",
+                            "An API response",
+                            "A snapshot of staged changes"
+                          ]
+                        },
+                        {
+                          "id": "http-1",
+                          "skill_id": "http",
+                          "prompt": "Which HTTP method reads a resource?",
+                          "options": [
+                            "GET",
+                            "POST",
+                            "PATCH"
+                          ]
+                        },
+                        {
+                          "id": "http-2",
+                          "skill_id": "http",
+                          "prompt": "Which property allows identical PUT requests to have the same intended effect?",
+                          "options": [
+                            "Idempotence",
+                            "Compression",
+                            "Caching"
+                          ]
+                        },
+                        {
+                          "id": "oop-1",
+                          "skill_id": "oop",
+                          "prompt": "Which concept hides object state behind a public interface?",
+                          "options": [
+                            "Sorting",
+                            "Encapsulation",
+                            "Recursion"
+                          ]
+                        },
+                        {
+                          "id": "problem-solving-1",
+                          "skill_id": "problem-solving",
+                          "prompt": "How do you start when a problem feels too large?",
+                          "options": [
+                            "Skip the inputs",
+                            "Break it into smaller cases",
+                            "Optimize the final result"
+                          ]
+                        },
+                        {
+                          "id": "programming-1",
+                          "skill_id": "programming",
+                          "prompt": "Which structure repeats work for each item?",
+                          "options": [
+                            "A loop",
+                            "A comment",
+                            "A filename"
+                          ]
+                        },
+                        {
+                          "id": "python-1",
+                          "skill_id": "python",
+                          "prompt": "Which type maps keys to values?",
+                          "options": [
+                            "Dictionary",
+                            "List",
+                            "Set"
+                          ]
+                        },
+                        {
+                          "id": "python-2",
+                          "skill_id": "python",
+                          "prompt": "What does a context manager handle on exit?",
+                          "options": [
+                            "A Git clone",
+                            "Resource cleanup",
+                            "Syntax highlighting"
+                          ]
+                        },
+                        {
+                          "id": "sql-1",
+                          "skill_id": "sql",
+                          "prompt": "Which clause filters rows before grouping?",
+                          "options": [
+                            "GROUP BY",
+                            "ORDER BY",
+                            "WHERE"
+                          ]
+                        },
+                        {
+                          "id": "sql-2",
+                          "skill_id": "sql",
+                          "prompt": "Which join keeps all left rows even without a right match?",
+                          "options": [
+                            "INNER JOIN",
+                            "CROSS JOIN",
+                            "LEFT JOIN"
+                          ]
+                        },
+                        {
+                          "id": "testing-1",
+                          "skill_id": "testing",
+                          "prompt": "What should a unit test target?",
+                          "options": [
+                            "One behavior with an expected result",
+                            "Every system in one test",
+                            "Only the production database"
+                          ]
+                        },
+                        {
+                          "id": "testing-2",
+                          "skill_id": "testing",
+                          "prompt": "What makes a time-dependent test deterministic?",
+                          "options": [
+                            "Sleep a random time",
+                            "Inject a clock",
+                            "Use the local timezone"
+                          ]
+                        }
+                      ],
+                      "submitted_at": null
+                    }
+                  }
                 }
               }
             }
@@ -622,7 +1141,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "مفيش body. لازم يكون الـ Onboarding محفوظ. خُد id للمحاولة واعرض questions بنفس ترتيب الخيارات."
       }
     },
     "/api/v1/assessments/{assessment_id}": {
@@ -630,7 +1150,7 @@
         "tags": [
           "Assessment"
         ],
-        "summary": "Read Assessment",
+        "summary": "عرض أسئلة محاولة موجودة",
         "operationId": "read_assessment_api_v1_assessments__assessment_id__get",
         "security": [
           {
@@ -645,7 +1165,8 @@
             "schema": {
               "type": "integer",
               "title": "Assessment Id"
-            }
+            },
+            "example": 1
           }
         ],
         "responses": {
@@ -655,6 +1176,167 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssessmentOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "career_id": "backend",
+                      "questions": [
+                        {
+                          "id": "deployment-1",
+                          "skill_id": "deployment",
+                          "prompt": "What checks if a newly deployed app can serve traffic?",
+                          "options": [
+                            "A CSS change",
+                            "A database reset",
+                            "A readiness check"
+                          ]
+                        },
+                        {
+                          "id": "fastapi-1",
+                          "skill_id": "fastapi",
+                          "prompt": "What validates request fields in a FastAPI endpoint?",
+                          "options": [
+                            "A CSS rule",
+                            "A Pydantic model",
+                            "A Docker volume"
+                          ]
+                        },
+                        {
+                          "id": "fastapi-2",
+                          "skill_id": "fastapi",
+                          "prompt": "How can a request-scoped database session be provided?",
+                          "options": [
+                            "A module-global Session",
+                            "A dependency with yield",
+                            "A static template"
+                          ]
+                        },
+                        {
+                          "id": "git-1",
+                          "skill_id": "git",
+                          "prompt": "What does a Git commit capture?",
+                          "options": [
+                            "A running server",
+                            "An API response",
+                            "A snapshot of staged changes"
+                          ]
+                        },
+                        {
+                          "id": "http-1",
+                          "skill_id": "http",
+                          "prompt": "Which HTTP method reads a resource?",
+                          "options": [
+                            "GET",
+                            "POST",
+                            "PATCH"
+                          ]
+                        },
+                        {
+                          "id": "http-2",
+                          "skill_id": "http",
+                          "prompt": "Which property allows identical PUT requests to have the same intended effect?",
+                          "options": [
+                            "Idempotence",
+                            "Compression",
+                            "Caching"
+                          ]
+                        },
+                        {
+                          "id": "oop-1",
+                          "skill_id": "oop",
+                          "prompt": "Which concept hides object state behind a public interface?",
+                          "options": [
+                            "Sorting",
+                            "Encapsulation",
+                            "Recursion"
+                          ]
+                        },
+                        {
+                          "id": "problem-solving-1",
+                          "skill_id": "problem-solving",
+                          "prompt": "How do you start when a problem feels too large?",
+                          "options": [
+                            "Skip the inputs",
+                            "Break it into smaller cases",
+                            "Optimize the final result"
+                          ]
+                        },
+                        {
+                          "id": "programming-1",
+                          "skill_id": "programming",
+                          "prompt": "Which structure repeats work for each item?",
+                          "options": [
+                            "A loop",
+                            "A comment",
+                            "A filename"
+                          ]
+                        },
+                        {
+                          "id": "python-1",
+                          "skill_id": "python",
+                          "prompt": "Which type maps keys to values?",
+                          "options": [
+                            "Dictionary",
+                            "List",
+                            "Set"
+                          ]
+                        },
+                        {
+                          "id": "python-2",
+                          "skill_id": "python",
+                          "prompt": "What does a context manager handle on exit?",
+                          "options": [
+                            "A Git clone",
+                            "Resource cleanup",
+                            "Syntax highlighting"
+                          ]
+                        },
+                        {
+                          "id": "sql-1",
+                          "skill_id": "sql",
+                          "prompt": "Which clause filters rows before grouping?",
+                          "options": [
+                            "GROUP BY",
+                            "ORDER BY",
+                            "WHERE"
+                          ]
+                        },
+                        {
+                          "id": "sql-2",
+                          "skill_id": "sql",
+                          "prompt": "Which join keeps all left rows even without a right match?",
+                          "options": [
+                            "INNER JOIN",
+                            "CROSS JOIN",
+                            "LEFT JOIN"
+                          ]
+                        },
+                        {
+                          "id": "testing-1",
+                          "skill_id": "testing",
+                          "prompt": "What should a unit test target?",
+                          "options": [
+                            "One behavior with an expected result",
+                            "Every system in one test",
+                            "Only the production database"
+                          ]
+                        },
+                        {
+                          "id": "testing-2",
+                          "skill_id": "testing",
+                          "prompt": "What makes a time-dependent test deterministic?",
+                          "options": [
+                            "Sleep a random time",
+                            "Inject a clock",
+                            "Use the local timezone"
+                          ]
+                        }
+                      ],
+                      "submitted_at": null
+                    }
+                  }
                 }
               }
             }
@@ -689,7 +1371,8 @@
             },
             "description": "Not Found"
           }
-        }
+        },
+        "description": "حط id اللي رجع من إنشاء الـ Assessment في الـ URL. مفيش body. الخيارات بتظهر من غير مفاتيح الإجابات."
       }
     },
     "/api/v1/assessments/{assessment_id}/submit": {
@@ -697,7 +1380,7 @@
         "tags": [
           "Assessment"
         ],
-        "summary": "Submit Assessment",
+        "summary": "تسليم إجابات التقييم",
         "operationId": "submit_assessment_api_v1_assessments__assessment_id__submit_post",
         "security": [
           {
@@ -712,7 +1395,8 @@
             "schema": {
               "type": "integer",
               "title": "Assessment Id"
-            }
+            },
+            "example": 1
           }
         ],
         "requestBody": {
@@ -721,6 +1405,74 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Submission"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "answers": [
+                      {
+                        "question_id": "deployment-1",
+                        "option_index": 0
+                      },
+                      {
+                        "question_id": "fastapi-1",
+                        "option_index": 2
+                      },
+                      {
+                        "question_id": "fastapi-2",
+                        "option_index": 2
+                      },
+                      {
+                        "question_id": "git-1",
+                        "option_index": 0
+                      },
+                      {
+                        "question_id": "http-1",
+                        "option_index": 1
+                      },
+                      {
+                        "question_id": "http-2",
+                        "option_index": 1
+                      },
+                      {
+                        "question_id": "oop-1",
+                        "option_index": 2
+                      },
+                      {
+                        "question_id": "problem-solving-1",
+                        "option_index": 2
+                      },
+                      {
+                        "question_id": "programming-1",
+                        "option_index": 1
+                      },
+                      {
+                        "question_id": "python-1",
+                        "option_index": 1
+                      },
+                      {
+                        "question_id": "python-2",
+                        "option_index": 2
+                      },
+                      {
+                        "question_id": "sql-1",
+                        "option_index": 0
+                      },
+                      {
+                        "question_id": "sql-2",
+                        "option_index": 0
+                      },
+                      {
+                        "question_id": "testing-1",
+                        "option_index": 1
+                      },
+                      {
+                        "question_id": "testing-2",
+                        "option_index": 2
+                      }
+                    ]
+                  }
+                }
               }
             }
           }
@@ -732,6 +1484,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssessmentResult"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "career_id": "backend",
+                      "submitted_at": "2026-12-12T11:19:58.182649Z",
+                      "skill_levels": {
+                        "deployment": 0,
+                        "fastapi": 0,
+                        "git": 0,
+                        "http": 0,
+                        "oop": 0,
+                        "problem-solving": 0,
+                        "programming": 0,
+                        "python": 0,
+                        "sql": 0,
+                        "testing": 0
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -771,12 +1544,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Already submitted": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "assessment_submitted",
+                        "message": "This assessment is already submitted.",
+                        "details": null
+                      }
+                    }
+                  }
                 }
               }
             },
             "description": "Conflict"
           }
-        }
+        },
+        "description": "حط assessment_id في الـ URL. ابعت إجابة واحدة لكل سؤال رجع في محاولتك. option_index يبدأ من 0. مثال Swagger مبني على مسار Backend وبنك البداية."
       }
     },
     "/api/v1/assessments/{assessment_id}/result": {
@@ -784,7 +1570,7 @@
         "tags": [
           "Assessment"
         ],
-        "summary": "Read Result",
+        "summary": "قراءة نتيجة التقييم",
         "operationId": "read_result_api_v1_assessments__assessment_id__result_get",
         "security": [
           {
@@ -799,7 +1585,8 @@
             "schema": {
               "type": "integer",
               "title": "Assessment Id"
-            }
+            },
+            "example": 1
           }
         ],
         "responses": {
@@ -809,6 +1596,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssessmentResult"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "career_id": "backend",
+                      "submitted_at": "2026-12-12T11:19:58.182649Z",
+                      "skill_levels": {
+                        "deployment": 0,
+                        "fastapi": 0,
+                        "git": 0,
+                        "http": 0,
+                        "oop": 0,
+                        "problem-solving": 0,
+                        "programming": 0,
+                        "python": 0,
+                        "sql": 0,
+                        "testing": 0
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -853,7 +1661,8 @@
             },
             "description": "Conflict"
           }
-        }
+        },
+        "description": "حط assessment_id في الـ URL. مفيش body. skill_levels بتربط كل skill ID بمستواه. لازم التقييم يتسلّم قبل الطلب ده."
       }
     },
     "/api/v1/skill-gap": {
@@ -861,7 +1670,7 @@
         "tags": [
           "Skill Gap"
         ],
-        "summary": "Skill Gap",
+        "summary": "عرض المهارات الناقصة",
         "operationId": "skill_gap_api_v1_skill_gap_get",
         "responses": {
           "200": {
@@ -870,6 +1679,128 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SkillGapOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "career_id": "backend",
+                      "mode": "career",
+                      "demand_source": "academic_demo_seed",
+                      "items": [
+                        {
+                          "skill_id": "programming",
+                          "name": "Programming Basics",
+                          "current_level": 0,
+                          "required_level": 1,
+                          "gap": 1.0,
+                          "market_demand": 0.55,
+                          "dependency_importance": 1.0,
+                          "priority": 0.8425,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "oop",
+                          "name": "Object-Oriented Programming",
+                          "current_level": 0,
+                          "required_level": 1,
+                          "gap": 1.0,
+                          "market_demand": 0.85,
+                          "dependency_importance": 0.375,
+                          "priority": 0.8225,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "python",
+                          "name": "Python",
+                          "current_level": 0,
+                          "required_level": 2,
+                          "gap": 1.0,
+                          "market_demand": 0.9,
+                          "dependency_importance": 0.25,
+                          "priority": 0.815,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "http",
+                          "name": "HTTP and REST",
+                          "current_level": 0,
+                          "required_level": 2,
+                          "gap": 1.0,
+                          "market_demand": 0.75,
+                          "dependency_importance": 0.375,
+                          "priority": 0.7875,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "sql",
+                          "name": "SQL",
+                          "current_level": 0,
+                          "required_level": 2,
+                          "gap": 1.0,
+                          "market_demand": 0.8,
+                          "dependency_importance": 0.25,
+                          "priority": 0.78,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "testing",
+                          "name": "Software Testing",
+                          "current_level": 0,
+                          "required_level": 2,
+                          "gap": 1.0,
+                          "market_demand": 0.65,
+                          "dependency_importance": 0.125,
+                          "priority": 0.7025,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "fastapi",
+                          "name": "FastAPI",
+                          "current_level": 0,
+                          "required_level": 2,
+                          "gap": 1.0,
+                          "market_demand": 0.7,
+                          "dependency_importance": 0.0,
+                          "priority": 0.695,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "git",
+                          "name": "Git",
+                          "current_level": 0,
+                          "required_level": 1,
+                          "gap": 1.0,
+                          "market_demand": 0.5,
+                          "dependency_importance": 0.25,
+                          "priority": 0.675,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "deployment",
+                          "name": "Deployment",
+                          "current_level": 0,
+                          "required_level": 1,
+                          "gap": 1.0,
+                          "market_demand": 0.6,
+                          "dependency_importance": 0.0,
+                          "priority": 0.66,
+                          "status": "missing"
+                        },
+                        {
+                          "skill_id": "problem-solving",
+                          "name": "Problem Solving",
+                          "current_level": 0,
+                          "required_level": 1,
+                          "gap": 1.0,
+                          "market_demand": 0.45,
+                          "dependency_importance": 0.125,
+                          "priority": 0.6325,
+                          "status": "missing"
+                        }
+                      ],
+                      "next_action": "Start with a roadmap step toward Programming Basics."
+                    }
+                  }
                 }
               }
             }
@@ -899,7 +1830,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "مفيش body. الـ API تستخدم المسار المحفوظ ومستويات الطالب. بص على missing وpartial وmet، والنتيجة مرتبة حسب priority."
       }
     }
   },

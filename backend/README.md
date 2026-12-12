@@ -12,6 +12,8 @@ FastAPI + PostgreSQL + SQLAlchemy + Alembic. كود واحد بثلاث نسخ �
 
 ## التشغيل على جهاز كل طالب
 
+لو هتشغّل Python وPostgreSQL مباشرة على Windows، اتبع [دليل التشغيل من غير Docker](docs/run-on-windows.md). الخطوات التالية للتشغيل بـ Docker.
+
 1. ثبّت Docker Desktop وافتحه. على Windows استخدم Linux containers. لو الجهاز عنده Docker Engine وCompose بالفعل، تقدر تستخدمهم. [دليل Docker Compose](https://docs.docker.com/compose/install/)
 2. من PowerShell افتح فولدر المشروع ثم نفّذ:
 
@@ -58,6 +60,7 @@ docker compose down
 
 - [عقد الـ APIs وخطوات تجربة رحلة الطالب](docs/api-handoff.md)
 - OpenAPI للاستيراد في Swagger Editor أو Postman [Version 1](docs/openapi-v1.json) · [Version 2](docs/openapi-v2.json) · [Version 3](docs/openapi-v3.json)
+- Postman Collections جاهزة للتجربة [Version 1](docs/ma3aya-v1.postman_collection.json) · [Version 2](docs/ma3aya-v2.postman_collection.json) · [Version 3](docs/ma3aya-v3.postman_collection.json)
 - [المخطط العلاقي المقترح والجداول](docs/database.md)
 - [خطة الـ GitHub branches والـ PRs ومراجعة الفريق](docs/github-workflow.md)
 

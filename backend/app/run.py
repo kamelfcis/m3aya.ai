@@ -1,3 +1,5 @@
+import os
+
 import uvicorn
 from alembic import command
 from alembic.config import Config
@@ -21,7 +23,10 @@ def main():
     elif current not in REVISIONS.values():
         raise RuntimeError(f"Unrecognized database revision: {current}")
     # An older API release can read its tables on a newer schema without downgrading data.
-    uvicorn.run("app.main:create_app", factory=True, host="0.0.0.0", port=8000)
+    uvicorn.run(
+        "app.main:create_app", factory=True,
+        host=os.getenv("API_HOST", "127.0.0.1"), port=int(os.getenv("API_PORT", "8000")),
+    )
 
 
 if __name__ == "__main__":

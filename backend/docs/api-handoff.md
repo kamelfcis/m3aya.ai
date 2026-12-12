@@ -2,10 +2,26 @@
 
 في التطوير المحلي استخدم `http://localhost:8000/api/v1` كـ API base URL، وافتح [Swagger](http://localhost:8000/docs) لمراجعة الـ request والـ response. الـ React origins الافتراضية على المنافذ 5173 و3000. لو عنوان الفرونت مختلف، ضيف الـ origin في `CORS_ORIGINS` في `.env` وأعد تشغيل خدمة API.
 
+## جرّب واحدة واحدة
+
+في Swagger افتح الـ endpoint، اضغط **Try it out**، واختار مثال الـ body لو فيه أكتر من مثال. حقول الـ path في أعلى الطلب، والـ query بتتبعت مع عنوان الطلب، والـ body هو الـ JSON أسفلهم. اضغط **Execute** عشان تشوف الرد الحقيقي. تحت **Responses** فيه كمان أمثلة جاهزة.
+
+ابدأ بـ `GET /health`. اعمل Register بإيميل جديد، بعدها Login بنفس الإيميل والباسورد، واضغط **Authorize** والصق `access_token`. لو عملت Refresh الصق الـ access الجديد. سيب Logout للآخر عشان باقي الطلبات تستخدم نفس الجلسة.
+
+### Postman
+
+1. من **Import** اختار ملف الإصدار اللي شغّال [V1](ma3aya-v1.postman_collection.json) · [V2](ma3aya-v2.postman_collection.json) · [V3](ma3aya-v3.postman_collection.json).
+2. افتح **Variables**. قيمة `base_url` تبدأ بـ `http://127.0.0.1:8000`. عدّل المنفذ هناك لو شغلت السيرفر على منفذ مختلف.
+3. دوس **Run collection** أو ابعت الطلبات بالترتيب. الـ collection بتعمل حساب ديمو بإيميل جديد، وتحفظ الـ tokens، `assessment_id`، `step_id` و`preview_id` من الردود. اختبارات الطلبات بتعرض حالة HTTP وتتحقق من القيم اللي الطلب التالي محتاجها.
+4. لو بتجرّب بإيدك، استخدم الـ IDs اللي رجعت لك في نفس الجلسة. طلب تسليم التقييم في الـ runner بيختار الخيار الأول كإجابة تجريبية لكل سؤال، والـ Swagger فيه مثال كامل لمجموعة أسئلة Backend.
+
+[طريقة استيراد Collection في Postman](https://learning.postman.com/docs/getting-started/importing-and-exporting/importing-data/)
+
 ## Version 1 · الحساب والجلسة
 
 | Method | Path | الاستخدام |
 | --- | --- | --- |
+| GET | `/health` | حالة السيرفر والاتصال بقاعدة البيانات. مسار مباشر قبل `/api/v1` |
 | POST | `/auth/register` | إنشاء حساب، ويرجع بيانات الطالب بـ 201 |
 | POST | `/auth/login` | تسجيل دخول بالـ email والـ password، ويرجع JWT pair |
 | POST | `/auth/refresh` | استبدال refresh token وتحديث الـ access token |

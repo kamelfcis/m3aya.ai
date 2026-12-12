@@ -4,12 +4,13 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import auth
+from app.api_examples import install_api_examples
 from app.database import DB, make_session_factory
 from app.errors import APIError, errors, install_handlers
 from app.settings import Settings
 
 
-def create_app(settings: Settings | None = None):
+def create_app(settings: Settings | None = None, *, include_examples: bool = True):
     settings = settings or Settings.from_env()
     if len(settings.jwt_secret.encode()) < 32:
         raise ValueError("JWT_SECRET must be at least 32 bytes")
@@ -45,4 +46,6 @@ def create_app(settings: Settings | None = None):
         from app.roadmap import router
 
         app.include_router(router, prefix="/api/v1")
+    if include_examples:
+        install_api_examples(app)
     return app

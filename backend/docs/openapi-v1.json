@@ -11,7 +11,7 @@
         "tags": [
           "System"
         ],
-        "summary": "Health",
+        "summary": "حالة السيرفر وقاعدة البيانات",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -31,6 +31,15 @@
                   },
                   "type": "object",
                   "title": "Response Health Health Get"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "status": "ok",
+                      "database": "ok",
+                      "release": 1
+                    }
+                  }
                 }
               }
             }
@@ -45,7 +54,8 @@
               }
             }
           }
-        }
+        },
+        "description": "مفيش body أو token. الرد فيه رقم نسخة التسليم وحالة الاتصال بقاعدة البيانات."
       }
     },
     "/api/v1/auth/register": {
@@ -53,13 +63,22 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Register",
+        "summary": "إنشاء حساب طالب",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RegisterInput"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "name": "Test Student",
+                    "email": "student@example.com",
+                    "password": "DemoPass123!"
+                  }
+                }
               }
             }
           },
@@ -72,6 +91,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "name": "Test Student",
+                      "email": "student@example.com"
+                    }
+                  }
                 }
               }
             }
@@ -92,11 +120,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Email already registered": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "email_taken",
+                        "message": "An account already uses this email.",
+                        "details": null
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "description": "ابعت name وemail وباسورد من 8 إلى 128 حرف. خُد بيانات الحساب، وبعدها اعمل Login."
       }
     },
     "/api/v1/auth/login": {
@@ -104,13 +145,21 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Login",
+        "summary": "تسجيل دخول",
         "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginInput"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "email": "student@example.com",
+                    "password": "DemoPass123!"
+                  }
+                }
               }
             }
           },
@@ -123,6 +172,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenPair"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "token_type": "bearer",
+                      "access_token": "<access_token>",
+                      "refresh_token": "<refresh_token>",
+                      "expires_in": 1800
+                    }
+                  }
                 }
               }
             }
@@ -143,11 +202,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Wrong credentials": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "unauthorized",
+                        "message": "Invalid email or password.",
+                        "details": null
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "description": "ابعت email وpassword. خُد access_token واضغط Authorize في Swagger والصق قيمته. احتفظ بقيمة refresh_token لطلب التجديد."
       }
     },
     "/api/v1/auth/refresh": {
@@ -155,13 +227,20 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Refresh",
+        "summary": "تجديد الـ JWT",
         "operationId": "refresh_api_v1_auth_refresh_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RefreshInput"
+              },
+              "examples": {
+                "Example": {
+                  "value": {
+                    "refresh_token": "<refresh_token>"
+                  }
+                }
               }
             }
           },
@@ -174,6 +253,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenPair"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "token_type": "bearer",
+                      "access_token": "<access_token>",
+                      "refresh_token": "<refresh_token>",
+                      "expires_in": 1800
+                    }
+                  }
                 }
               }
             }
@@ -198,7 +287,8 @@
               }
             }
           }
-        }
+        },
+        "description": "ابعت refresh_token من Login أو آخر Refresh. استبدل التوكنين اللي معاك بالتوكنين الجديدين."
       }
     },
     "/api/v1/auth/logout": {
@@ -206,11 +296,11 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Logout",
+        "summary": "إلغاء جلسة تسجيل الدخول",
         "operationId": "logout_api_v1_auth_logout_post",
         "responses": {
           "204": {
-            "description": "Successful Response"
+            "description": "تم إنهاء الجلسة. الاستجابة من غير JSON."
           },
           "422": {
             "description": "Unprocessable Content",
@@ -237,7 +327,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "استخدم access token الحالي. مفيش body. نجاح العملية بيرجع 204 من غير JSON."
       }
     },
     "/api/v1/auth/me": {
@@ -245,7 +336,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Me",
+        "summary": "بيانات حسابي",
         "operationId": "me_api_v1_auth_me_get",
         "responses": {
           "200": {
@@ -254,6 +345,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentOut"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "name": "Test Student",
+                      "email": "student@example.com"
+                    }
+                  }
                 }
               }
             }
@@ -283,7 +383,8 @@
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "description": "حط access token في Authorization. مفيش body. بيرجع id وname وemail لنفس الحساب."
       }
     }
   },
